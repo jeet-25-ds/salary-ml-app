@@ -14,6 +14,14 @@ data.head()
 data.describe(percentiles=[.9,.95,.99])
 data.plot(kind='kde',y='salary')
 data.info()
+#1. How many job titles are there?
+#2. What are the minimum and maximum experience level?
+#3. What is the highest education level?
+#4. How many skills does the person have?
+#5. What is the industry type of the job? - same job can have multiple industry
+#6. What is the location of the job? (probably country)
+#7. How many certifications does he have?
+#8. Whether the work type is remote, hybrid or office location
 temp = data.groupby('job_title')['salary'].mean().reset_index()
 temp.plot(kind='bar',x='job_title',y='salary')
 data.select_dtypes(include='int').columns
@@ -29,6 +37,18 @@ def plot_data(data:pd.DataFrame,x:str,y:str='salary'):
 for i in data.columns:
     plot_data(data,i)
 
+
+#We have found
+#1. Job title has some effect on avg salary
+#2. Experiecnce years has some effect on avg salary
+#3. Education level has some effect on avg salary
+#4. Skill count also have some effect on avg salary
+#5. Industry has very low/no effect on avg salary
+#6. Company size has moderate effect on avg salary
+#7. Location has moderate effect on avg salary
+#8. remote_work has very low/no effect on avg salary
+#9. Certifications has no/low effect on avg salry
+
 data.select_dtypes(include='int').corr()
 
 data.plot(kind='hist',y='salary')
@@ -42,7 +62,28 @@ for col in cat_cols:
     _, p = f_oneway(*groups)
     print(f"{col}: p-value = {p}")
 
+#Now we have,
+#1. corelation matrix for checking numerical columns relationship with target variable
+#2. annova test for checking categorical col rel with target
+
+#and we see no relation between industry nd salary nd also certification and salary
+#so we can drop industry and certification
+
 data = data.drop(columns=['industry','certifications'])
+
+#now we see our salary column range is so high like 30000 to 350000
+#so we have to log transform the salary because it handles skewness, makes relationship more linear
+
+#but we want to train our model with both with log and without log 
+#so we copy the dataset and do this with both
+#before that we want to see is salary vs experience curve if it really linear relation or curve shown on plot,
+#if salary vs experience scatter plot become curve then log transform is mandatory for become linearness of data.
+
+#we are plainning to go linear regression because,
+#1 data in almost linear if one feature goes up salary also goes up and vive versa
+#2 data is not very complex so we are trying to start with linear regression and check accuracy
+
+
 
 data.plot(kind='scatter',y='salary',x='experience_years')
 
@@ -56,6 +97,7 @@ y = df["salary"]
 # 4. ENCODE DATA (IMPORTANT)
 # ==============================
 X = pd.get_dummies(X, drop_first=True)
+
 
 # ==============================
 # 5. TRAIN TEST SPLIT (ONLY ONCE)
